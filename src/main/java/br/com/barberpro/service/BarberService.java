@@ -23,16 +23,19 @@ public class BarberService {
   private final BarbeiroRepository barbeiroRepository;
   private final ServicoRepository servicoRepository;
   private final PhotoStorageService photoStorage;
+  private final CatalogoService catalogo;
 
-  public BarberService(BarbeiroRepository b, ServicoRepository s, PhotoStorageService p) {
-    barbeiroRepository = b;
-    servicoRepository = s;
-    photoStorage = p;
+  public BarberService(BarbeiroRepository barbeiroRepository, ServicoRepository servicoRepository,
+      PhotoStorageService photoStorage, CatalogoService catalogo) {
+    this.barbeiroRepository = barbeiroRepository;
+    this.servicoRepository = servicoRepository;
+    this.photoStorage = photoStorage;
+    this.catalogo = catalogo;
   }
 
   @Transactional(readOnly = true)
   public List<Servico> availableServices() {
-    return servicoRepository.findAllByAtivoTrueOrderByIdAsc();
+    return catalogo.listarAtivos(null);
   }
 
   @Transactional(readOnly = true)

@@ -49,4 +49,8 @@ public class Servico {
   public boolean isAtivo() {
     return ativo;
   }
+
+  public void inativar() {
+    ativo = false;
+  }
 }
