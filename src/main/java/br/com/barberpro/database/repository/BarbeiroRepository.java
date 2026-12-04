@@ -12,8 +12,10 @@ import org.springframework.data.repository.query.Param;
 
 public interface BarbeiroRepository extends JpaRepository<Barbeiro, Long> {
   @Override
-  @EntityGraph(attributePaths = {"servicos", "horariosTrabalho"})
+  @EntityGraph(attributePaths = { "servicos", "horariosTrabalho" })
   List<Barbeiro> findAll();
+
+  boolean existsByNomeUsuario(String nomeUsuario);
 
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select b from Barbeiro b order by b.id")
