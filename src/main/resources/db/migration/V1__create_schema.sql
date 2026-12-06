@@ -24,6 +24,7 @@ CREATE TABLE barbeiro (
     bloqueado_ate timestamp(6),
     PRIMARY KEY (id),
     CONSTRAINT uk_barbeiro_nome_usuario UNIQUE (nome_usuario)
+    
 );
 
 CREATE TABLE servico (
