@@ -6,4 +6,7 @@ spring:
       ddl-auto: create-drop
 
 app:
+  admin:
+    username: test-admin
+    password: test-password
   upload-dir: ./target/test-photos
