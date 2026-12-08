@@ -55,6 +55,21 @@ public class Barbeiro {
     horario.setBarbeiro(this);
   }
 
+  public void atualizarPerfil(String nome, String foto) {
+    this.nome = nome;
+    if (foto != null) this.foto = foto;
+  }
+
+  public void substituirServicos(Set<Servico> servicos) {
+    this.servicos.clear();
+    this.servicos.addAll(servicos);
+  }
+
+  public void substituirHorarios(Set<HorarioTrabalho> horarios) {
+    this.horariosTrabalho.clear();
+    horarios.forEach(this::addHorarioTrabalho);
+  }
+
   public Long getId() {
     return id;
   }

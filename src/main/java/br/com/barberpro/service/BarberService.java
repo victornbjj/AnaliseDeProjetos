@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Set;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +39,35 @@ public class BarberService {
   @Transactional(readOnly = true)
   public List<Barbeiro> findAll() {
     return barbeiroRepository.findAll();
+  }
+
+  @Transactional(readOnly = true)
+  public BarberForm editForm(Long id) {
+    Barbeiro barbeiro = findBarber(id);
+    BarberForm form = new BarberForm();
+    form.setName(barbeiro.getNome());
+    form.setServiceIds(barbeiro.getServicos().stream().map(Servico::getId).toList());
+    List<DailyScheduleForm> days = new ArrayList<>();
+    for (DayOfWeek day : DayOfWeek.values()) {
+      int dayNumber = java.time.DayOfWeek.valueOf(day.name()).getValue();
+      HorarioTrabalho schedule =
+          barbeiro.getHorariosTrabalho().stream()
+              .filter(item -> item.getDiaSemana() == dayNumber)
+              .findFirst()
+              .orElse(null);
+      days.add(
+          new DailyScheduleForm(
+              day,
+              schedule != null,
+              schedule == null ? null : schedule.getHorarioInicio(),
+              schedule == null ? null : schedule.getHoraFim()));
+      if (schedule != null) {
+        form.setLunchStart(schedule.getInicioAlmoco());
+        form.setLunchEnd(schedule.getFimAlmoco());
+      }
+    }
+    form.setSchedules(days);
+    return form;
   }
 
   public List<String> validate(BarberForm form) {
@@ -108,18 +138,43 @@ public class BarberService {
   public Barbeiro create(BarberForm form, MultipartFile photo) throws IOException {
     String foto = photoStorage.store(photo);
     Barbeiro barbeiro = new Barbeiro(form.getName().trim(), foto);
-    for (Servico servico : servicoRepository.findAllById(form.getServiceIds()))
-      barbeiro.addServico(servico);
-    for (DailyScheduleForm day : form.getSchedules()) {
-      if (!day.isWorking()) continue;
-      barbeiro.addHorarioTrabalho(
-          new HorarioTrabalho(
-              java.time.DayOfWeek.valueOf(day.getDayOfWeek().name()).getValue(),
-              day.getStartTime(),
-              day.getEndTime(),
-              form.getLunchStart(),
-              form.getLunchEnd()));
-    }
+    barbeiro.substituirServicos(new HashSet<>(servicoRepository.findAllById(form.getServiceIds())));
+    barbeiro.substituirHorarios(createSchedules(form));
     return barbeiroRepository.save(barbeiro);
+  }
+
+  @Transactional
+  public Barbeiro update(Long id, BarberForm form, MultipartFile photo) throws IOException {
+    Barbeiro barbeiro = findBarber(id);
+    String foto = photoStorage.store(photo);
+    barbeiro.atualizarPerfil(form.getName().trim(), foto);
+    barbeiro.substituirServicos(new HashSet<>(servicoRepository.findAllById(form.getServiceIds())));
+    barbeiro.substituirHorarios(createSchedules(form));
+    return barbeiroRepository.save(barbeiro);
+  }
+
+  @Transactional
+  public void delete(Long id) {
+    barbeiroRepository.delete(findBarber(id));
+  }
+
+  private Barbeiro findBarber(Long id) {
+    return barbeiroRepository.findById(id).orElseThrow(() -> new NoSuchElementException("Barbeiro não encontrado."));
+  }
+
+  private Set<HorarioTrabalho> createSchedules(BarberForm form) {
+    Set<HorarioTrabalho> schedules = new HashSet<>();
+    for (DailyScheduleForm day : form.getSchedules()) {
+      if (day.isWorking()) {
+        schedules.add(
+            new HorarioTrabalho(
+                java.time.DayOfWeek.valueOf(day.getDayOfWeek().name()).getValue(),
+                day.getStartTime(),
+                day.getEndTime(),
+                form.getLunchStart(),
+                form.getLunchEnd()));
+      }
+    }
+    return schedules;
   }
 }
