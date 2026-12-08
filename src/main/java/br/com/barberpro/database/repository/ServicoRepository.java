@@ -6,4 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ServicoRepository extends JpaRepository<Servico, Long> {
   List<Servico> findAllByAtivoTrueOrderByIdAsc();
+  List<Servico> findAllByOrderByIdAsc();
 }
