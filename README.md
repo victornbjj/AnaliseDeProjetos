@@ -1,22 +1,48 @@
-# Barber Pro — primeiro incremento
+# Barber Pro
 
-Aplicação web MVC Spring Boot para iniciar o painel administrativo de uma barbearia. Esta etapa implementa as telas administrativas e o cadastro persistente de profissionais, serviços associados, expediente semanal e intervalo de almoço. O fluxo de agendamento do cliente continua sem conta ou login.
+Aplicação web MVC em Spring Boot para barbearias. Inclui painel administrativo protegido e fluxo público de agendamento.
 
 ## Requisitos
 
 - Java 21 ou superior
-- O Maven Wrapper incluído (baixa o Maven 3.9.9 na primeira execução)
+- Maven Wrapper incluído (baixa o Maven 3.9.9 na primeira execução)
 
 ## Executar localmente
 
+Configure as credenciais administrativas no ambiente e inicie a aplicação:
+
 ```powershell
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "defina-uma-senha-forte"
 .\mvnw.cmd spring-boot:run
 ```
 
-Acesse `http://localhost:8080/admin/login` para a tela de acesso administrativo ou `http://localhost:8080/admin/barbeiros/novo` para cadastrar um profissional. A listagem fica em `http://localhost:8080/admin/barbeiros`.
+O perfil local padrão usa H2 em memória. Sem `ADMIN_USERNAME` e `ADMIN_PASSWORD`, a aplicação inicia sem habilitar uma conta administrativa; as duas variáveis precisam ser informadas juntas. A senha é codificada com BCrypt em memória. Não há credenciais padrão.
 
-O login administrativo é apenas a tela visual nesta etapa. A autenticação ainda não foi implementada e o formulário fica desabilitado; não há credenciais padrão nem sucesso simulado. As rotas administrativas ainda não devem ser publicadas em ambiente acessível pela internet.
+Abra `http://localhost:8083/` para agendar um atendimento ou `http://localhost:8083/admin/login` para acessar o painel. A primeira tela permite cadastrar barbeiros e serviços; os horários só aparecem quando o profissional oferece o serviço e tem expediente configurado.
 
+## Executar com Docker Compose
+
+Configure as mesmas variáveis antes de iniciar os containers:
+
+```powershell
+$env:ADMIN_USERNAME = "admin"
+$env:ADMIN_PASSWORD = "defina-uma-senha-forte"
+docker compose up --build
+```
+
+O Compose usa PostgreSQL e publica a aplicação em `http://localhost:8083`. Não coloque credenciais no código nem as versione.
+
+## Funcionalidades
+
+- Login administrativo com proteção das rotas e logout.
+- Cadastro, edição e exclusão de barbeiros; cadastro inclui serviços, expediente, almoço e foto opcional.
+- Cadastro e edição de serviços; desativação preserva o histórico.
+- Bloqueios pontuais e recorrentes por barbeiro.
+- Agendamento público com disponibilidade calculada a partir do expediente, almoço, bloqueios e agendamentos existentes.
+- Painel de agenda e atualização de situação do agendamento; conclusão registra atendimento para fidelidade.
+- Relatório por período com totais, status e receita dos atendimentos concluídos.
+- Layout responsivo em português.
 
 ## Testes
 
@@ -24,8 +50,4 @@ O login administrativo é apenas a tela visual nesta etapa. A autenticação ain
 .\mvnw.cmd test
 ```
 
-Os testes usam um banco H2 em memória.
-
-## Escopo desta etapa
-
-Implementados: página de login indicativa sem autenticação falsa; formulário e listagem de barbeiros; validação de nome, serviços, dias/horários e almoço; upload opcional de foto; persistência via JPA/H2; layouts responsivos em português. Ainda não implementados: autenticação administrativa, gerenciamento de serviços, agendamento de clientes, agenda, notificações e relatórios.
+Os testes usam H2 em memória e cobrem autenticação, CRUD, agendamento, agenda, relatórios e validações.
