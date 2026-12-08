@@ -3,6 +3,8 @@ package br.com.barberpro.database.model;
 import br.com.barberpro.enums.TipoBloqueio;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.format.TextStyle;
+import java.util.Locale;
 
 @Entity
 @Table(name = "bloqueio_horario")
@@ -64,5 +66,12 @@ public class BloqueioHorario {
 
   public Integer getDiaSemanaRecorrencia() {
     return diaSemanaRecorrencia;
+  }
+
+  public String getDiaSemanaRecorrenciaLabel() {
+    return diaSemanaRecorrencia == null
+        ? ""
+        : java.time.DayOfWeek.of(diaSemanaRecorrencia)
+            .getDisplayName(TextStyle.FULL, Locale.forLanguageTag("pt-BR"));
   }
 }
