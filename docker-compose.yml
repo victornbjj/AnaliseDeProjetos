@@ -25,8 +25,10 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/barberpro
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?Defina ADMIN_USERNAME antes de iniciar}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Defina ADMIN_PASSWORD antes de iniciar}
     ports:
-      - "8080:8080"
+      - "8083:8083"
     volumes:
       - barberpro-photos:/app/data/barber-photos
 

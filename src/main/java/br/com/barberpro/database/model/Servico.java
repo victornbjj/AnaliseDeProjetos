@@ -50,7 +50,14 @@ public class Servico {
     return ativo;
   }
 
-  public void inativar() {
-    ativo = false;
+  public void atualizar(String nome, int duracaoMinutos, BigDecimal preco, boolean ativo) {
+    this.nome = nome;
+    this.duracaoMinutos = duracaoMinutos;
+    this.preco = preco;
+    this.ativo = ativo;
+  }
+
+  public void alternarAtivo() {
+    ativo = !ativo;
   }
 }
