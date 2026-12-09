@@ -13,10 +13,10 @@ public class CatalogInitializer {
   CommandLineRunner initializeServiceCatalog(ServicoRepository repository) {
     return args -> {
       if (repository.count() == 0) {
-        repository.save(new Servico("Corte de cabelo", 45, new BigDecimal("45.00")));
-        repository.save(new Servico("Barba", 30, new BigDecimal("30.00")));
+        repository.save(new Servico("Corte de cabelo", 60, new BigDecimal("45.00")));
+        repository.save(new Servico("Barba", 60, new BigDecimal("30.00")));
         repository.save(new Servico("Corte + barba", 60, new BigDecimal("70.00")));
-        repository.save(new Servico("Acabamento", 15, new BigDecimal("15.00")));
+        repository.save(new Servico("Acabamento", 60, new BigDecimal("15.00")));
       }
     };
   }
